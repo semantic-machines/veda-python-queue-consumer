@@ -1,0 +1,11 @@
+Wheel file: v_queue_python-0.1.2-cp312-cp312-linux_x86_64.whl
+Build date: 2025-07-21 12:32:13
+System: Linux
+Architecture: x86_64 (64bit)
+Distribution: Debian GNU/Linux 12 (bookworm)
+Version: 12
+Codename: bookworm
+Python: CPython 3.12.0
+Rust: rustc 1.88.0 (6b00bc388 2025-06-23)
+glibc: 2.36-9+deb12u10)
+GCC: gcc (Debian 12.2.0-14+deb12u1) 12.2.0

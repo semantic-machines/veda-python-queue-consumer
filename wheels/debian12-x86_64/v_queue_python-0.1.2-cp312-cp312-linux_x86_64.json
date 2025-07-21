@@ -1,0 +1,24 @@
+{
+  "wheel_file": "v_queue_python-0.1.2-cp312-cp312-linux_x86_64.whl",
+  "system_info": {
+    "platform": {
+      "system": "Linux",
+      "machine": "x86_64",
+      "processor": "",
+      "architecture": "64bit",
+      "distribution": "Debian GNU/Linux 12 (bookworm)",
+      "distro_id": "debian",
+      "distro_version": "12",
+      "distro_codename": "bookworm",
+      "glibc_version": "2.36-9+deb12u10)",
+      "gcc_version": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0"
+    },
+    "python": {
+      "implementation": "CPython",
+      "version": "3.12.0",
+      "compiler": "GCC 12.2.0"
+    },
+    "build_date": "2025-07-21 12:32:13",
+    "rust": "rustc 1.88.0 (6b00bc388 2025-06-23)"
+  }
+}
