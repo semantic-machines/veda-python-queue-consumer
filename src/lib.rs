@@ -6,13 +6,12 @@ use v_queue::record::Mode;
 use pyo3::prelude::*;
 use pyo3::exceptions::PyValueError;
 use pyo3::types::PyBytes;
-use pyo3::PyObject;
 
 // Import from external library
 use v_individual_model::onto::individual::{Individual, RawObj};
 use v_individual_model::onto::parser::parse_raw;
 
-#[pyclass(name = "Mode")]
+#[pyclass(name = "Mode", from_py_object)]
 #[derive(Clone, Copy)]
 pub enum PyMode {
     #[pyo3(name = "READ")]
@@ -44,7 +43,7 @@ impl From<PyMode> for Mode {
     }
 }
 
-#[pyclass(name = "MsgType")]
+#[pyclass(name = "MsgType", from_py_object)]
 #[derive(Clone, Copy)]
 pub enum PyMsgType {
     #[pyo3(name = "STRING")]
@@ -87,7 +86,7 @@ impl PyQueue {
         }
     }
 
-    fn push(&mut self, py: Python<'_>, data: PyObject, msg_type: PyMsgType) -> PyResult<u64> {
+    fn push(&mut self, py: Python<'_>, data: Py<PyAny>, msg_type: PyMsgType) -> PyResult<u64> {
         // Convert PyObject to bytes
         let bytes = py_to_bytes(py, data)?;
 
@@ -140,14 +139,14 @@ impl PyConsumer {
         self.inner.pop_header()
     }
 
-    fn pop_body(&mut self, py: Python<'_>) -> PyResult<Option<PyObject>> {
+    fn pop_body(&mut self, py: Python<'_>) -> PyResult<Option<Py<PyBytes>>> {
         let msg_size = self.inner.header.msg_length as usize;
         let mut buffer = vec![0u8; msg_size];
 
         match self.inner.pop_body(&mut buffer) {
             Ok(_) => {
                 let bytes = PyBytes::new(py, &buffer);
-                Ok(Some(bytes.into()))
+                Ok(Some(bytes.unbind()))
             },
             Err(e) => {
                 if e == ErrorQueue::FailReadTailMessage {
@@ -162,7 +161,7 @@ impl PyConsumer {
     /// Converts binary data in Individual format to JSON string
     /// This is a static method that can be used independently of queue operations
     #[staticmethod]
-    fn convert_individual_to_json(py: Python<'_>, binary_data: PyObject) -> PyResult<String> {
+    fn convert_individual_to_json(py: Python<'_>, binary_data: Py<PyAny>) -> PyResult<String> {
         // Convert PyObject to bytes
         let bytes = py_to_bytes(py, binary_data)?;
 
@@ -208,9 +207,9 @@ impl PyConsumer {
 }
 
 /// Helper function to convert PyObject to Vec<u8>
-fn py_to_bytes(py: Python<'_>, obj: PyObject) -> PyResult<Vec<u8>> {
+fn py_to_bytes(py: Python<'_>, obj: Py<PyAny>) -> PyResult<Vec<u8>> {
     // Try to downcast to PyBytes
-    if let Ok(bytes) = obj.downcast_bound::<PyBytes>(py) {
+    if let Ok(bytes) = obj.cast_bound::<PyBytes>(py) {
         let len = unsafe { pyo3::ffi::PyBytes_Size(bytes.as_ptr()) as usize };
         let data = unsafe { pyo3::ffi::PyBytes_AsString(bytes.as_ptr()) as *const u8 };
         let bytes_slice = unsafe { std::slice::from_raw_parts(data, len) };
